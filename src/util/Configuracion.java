@@ -5,11 +5,15 @@ import java.util.Properties;
 
 public class Configuracion {
 
-    public static int horasReserva() {
+    /**
+     * Lee las horas máximas de reserva desde config.properties.
+     * Si no existe el archivo o hay error, retorna 24 horas por defecto.
+     */
+    public static long horasReserva() {
         try {
             Properties p = new Properties();
             p.load(new FileInputStream("config.properties"));
-            return Integer.parseInt(p.getProperty("horas_reserva"));
+            return Long.parseLong(p.getProperty("horas_reserva", "24"));
         } catch (Exception e) {
             return 24;
         }
