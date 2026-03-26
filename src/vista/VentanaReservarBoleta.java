@@ -22,12 +22,19 @@ public class VentanaReservarBoleta extends JFrame {
 
     private final int[] seleccionados = {0, 0, 0};
 
+    /** Constructor desde menú principal — sin evento preseleccionado */
     public VentanaReservarBoleta() {
+        this(null);
+    }
+
+    /** Constructor desde VentanaEventosDisponibles — con evento preseleccionado */
+    public VentanaReservarBoleta(Evento eventoPreseleccionado) {
 
         setTitle("Reservar / Comprar Boleta");
-        setSize(700, 780);
+        setExtendedState(JFrame.MAXIMIZED_BOTH); // abre maximizada
+        setMinimumSize(new Dimension(760, 700));  // mínimo para que no se comprima
         setLocationRelativeTo(null);
-        setResizable(false);
+        setResizable(true);
 
         JPanel mainPanel = new JPanel(new BorderLayout(10, 10));
         mainPanel.setBorder(BorderFactory.createEmptyBorder(15, 20, 15, 20));
@@ -62,14 +69,22 @@ public class VentanaReservarBoleta extends JFrame {
 
         comboEvento.addActionListener(e -> {
             Evento sel = (Evento) comboEvento.getSelectedItem();
-            if (sel != null) { txtTipo.setText(sel.getTipoEvento()); txtNombreEvento.setText(sel.getNombre()); }
+            if (sel != null) {
+                txtTipo.setText(sel.getTipoEvento());
+                txtNombreEvento.setText(sel.getNombre());
+            }
         });
+
+        // Si viene preseleccionado desde la ventana de eventos, seleccionarlo
+        if (eventoPreseleccionado != null) {
+            comboEvento.setSelectedItem(eventoPreseleccionado);
+        }
         if (comboEvento.getItemCount() > 0) {
             Evento p = (Evento) comboEvento.getSelectedItem();
             if (p != null) { txtTipo.setText(p.getTipoEvento()); txtNombreEvento.setText(p.getNombre()); }
         }
 
-        // ── Mapa de localidades tipo cine ────────────────────────────────────
+        // ── Mapa de localidades tipo cine — 20 sillas por zona (4×5) ─────────
         JPanel panelCine = new JPanel(new BorderLayout(5, 8));
         panelCine.setBorder(BorderFactory.createTitledBorder(
                 BorderFactory.createLineBorder(new Color(180, 100, 0)),
@@ -79,7 +94,7 @@ public class VentanaReservarBoleta extends JFrame {
 
         JLabel lblEscenario = new JLabel("★  ESCENARIO  ★", SwingConstants.CENTER);
         lblEscenario.setOpaque(true);
-        lblEscenario.setBackground(new Color(50, 50, 50));
+        lblEscenario.setBackground(new Color(30, 30, 30));
         lblEscenario.setForeground(Color.WHITE);
         lblEscenario.setFont(new Font("SansSerif", Font.BOLD, 13));
         lblEscenario.setBorder(BorderFactory.createEmptyBorder(7, 0, 7, 0));
@@ -99,9 +114,11 @@ public class VentanaReservarBoleta extends JFrame {
 
         NumberFormat fmt = NumberFormat.getNumberInstance(new Locale("es", "CO"));
 
-        String[] nombres  = {"Localidad A", "Localidad B", "Localidad C"};
-        double[] precios  = {200000, 100000, 50000};
-        Color[]  colores  = {new Color(180, 30, 30), new Color(30, 100, 180), new Color(30, 150, 60)};
+        String[] nombres = {"Localidad A", "Localidad B", "Localidad C"};
+        double[] precios = {200000, 100000, 50000};
+        Color[]  colores = {new Color(180, 30, 30), new Color(30, 100, 180), new Color(30, 150, 60)};
+        // 20 sillas por zona: 4 filas × 5 columnas
+        int FILAS = 4, COLS = 5, SILLAS_POR_ZONA = FILAS * COLS;
 
         for (int z = 0; z < 3; z++) {
             final int zona = z;
@@ -109,18 +126,20 @@ public class VentanaReservarBoleta extends JFrame {
             panelZona.setBackground(new Color(40, 40, 40));
             panelZona.setBorder(BorderFactory.createEmptyBorder(4, 6, 4, 6));
 
-            JLabel lblZona = new JLabel(nombres[z] + "  —  $" + fmt.format(precios[z]) + " c/u", SwingConstants.CENTER);
+            JLabel lblZona = new JLabel(
+                    nombres[z] + "  —  $" + fmt.format(precios[z]) + " c/u   [" + SILLAS_POR_ZONA + " sillas]",
+                    SwingConstants.CENTER);
             lblZona.setForeground(colores[z].brighter());
             lblZona.setFont(new Font("SansSerif", Font.BOLD, 11));
             panelZona.add(lblZona, BorderLayout.NORTH);
 
-            JPanel grilla = new JPanel(new GridLayout(2, 5, 4, 4));
+            JPanel grilla = new JPanel(new GridLayout(FILAS, COLS, 3, 3));
             grilla.setBackground(new Color(40, 40, 40));
 
-            for (int s = 0; s < 10; s++) {
+            for (int s = 0; s < SILLAS_POR_ZONA; s++) {
                 JToggleButton btn = new JToggleButton("[ ]");
-                btn.setFont(new Font("SansSerif", Font.BOLD, 11));
-                btn.setPreferredSize(new Dimension(52, 36));
+                btn.setFont(new Font("SansSerif", Font.BOLD, 10));
+                btn.setPreferredSize(new Dimension(46, 30));
                 btn.setBackground(colores[z].darker());
                 btn.setForeground(Color.WHITE);
                 btn.setFocusPainted(false);
