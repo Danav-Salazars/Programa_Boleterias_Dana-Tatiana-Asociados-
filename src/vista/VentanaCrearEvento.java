@@ -5,11 +5,14 @@ import persistencia.BaseDatos;
 import servicio.EventoServicio;
 
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.Date;
+
+import static vista.VentanaPrincipal.*;
 
 public class VentanaCrearEvento extends JFrame {
 
@@ -18,139 +21,209 @@ public class VentanaCrearEvento extends JFrame {
     };
 
     public VentanaCrearEvento() {
-
-        setTitle("Crear Evento");
-        setSize(450, 600);
+        setTitle("TicketApp — Crear Evento");
+        setExtendedState(JFrame.MAXIMIZED_BOTH); // ventana maximizada
+        setMinimumSize(new Dimension(600, 650));
         setLocationRelativeTo(null);
-        setResizable(false);
+        setResizable(true);
 
-        JPanel panel = new JPanel();
-        panel.setLayout(new GridBagLayout());
-        panel.setBorder(BorderFactory.createEmptyBorder(15, 20, 15, 20));
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.fill    = GridBagConstraints.HORIZONTAL;
-        gbc.insets  = new Insets(5, 4, 5, 4);
-        gbc.weightx = 1.0;
+        JPanel root = new JPanel(new BorderLayout());
+        root.setBackground(COLOR_FONDO);
 
-        JLabel lblTitulo = new JLabel("Crear Nuevo Evento", SwingConstants.CENTER);
-        lblTitulo.setFont(new Font("SansSerif", Font.BOLD, 16));
-        gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 2;
-        panel.add(lblTitulo, gbc);
-        gbc.gridwidth = 1;
+        root.add(crearHeader("🎪  TicketApp — Crear Nuevo Evento",
+                "Completa la información del evento"), BorderLayout.NORTH);
 
-        // Nombre
-        gbc.gridx = 0; gbc.gridy = 1; panel.add(new JLabel("Nombre del Evento:"), gbc);
-        JTextField txtNombre = new JTextField();
-        gbc.gridx = 1; panel.add(txtNombre, gbc);
+        JPanel form = new JPanel(new GridBagLayout());
+        form.setBackground(COLOR_FONDO);
+        form.setBorder(new EmptyBorder(20, 30, 20, 30));
+        GridBagConstraints g = new GridBagConstraints();
+        g.fill = GridBagConstraints.HORIZONTAL;
+        g.weightx = 1.0;
+        g.insets = new Insets(6, 0, 6, 0);
+        g.gridx = 0; g.gridwidth = 2;
 
-        // Tipo de evento
-        gbc.gridx = 0; gbc.gridy = 2; panel.add(new JLabel("Tipo de Evento:"), gbc);
-        JComboBox<String> comboTipo = new JComboBox<>(TIPOS_EVENTO);
-        gbc.gridx = 1; panel.add(comboTipo, gbc);
+        JTextField txtNombre       = campo("Nombre del Evento");
+        JComboBox<String> cmbTipo  = new JComboBox<>(TIPOS_EVENTO);
+        estilizarCombo(cmbTipo);
+        JTextField txtLugar        = campo("Lugar del Evento");
+        JTextField txtPatrocinador = campo("Patrocinador");
 
-        // Lugar
-        gbc.gridx = 0; gbc.gridy = 3; panel.add(new JLabel("Lugar:"), gbc);
-        JTextField txtLugar = new JTextField();
-        gbc.gridx = 1; panel.add(txtLugar, gbc);
+        SpinnerDateModel mdFecha = new SpinnerDateModel();
+        JSpinner spFecha = new JSpinner(mdFecha);
+        spFecha.setEditor(new JSpinner.DateEditor(spFecha, "yyyy-MM-dd"));
+        estilizarSpinner(spFecha);
 
-        // Patrocinador
-        gbc.gridx = 0; gbc.gridy = 4; panel.add(new JLabel("Patrocinador:"), gbc);
-        JTextField txtPatrocinador = new JTextField();
-        gbc.gridx = 1; panel.add(txtPatrocinador, gbc);
+        SpinnerDateModel mdHora = new SpinnerDateModel();
+        JSpinner spHora = new JSpinner(mdHora);
+        spHora.setEditor(new JSpinner.DateEditor(spHora, "HH:mm"));
+        estilizarSpinner(spHora);
 
-        // Fecha
-        gbc.gridx = 0; gbc.gridy = 5; panel.add(new JLabel("Fecha del Evento:"), gbc);
-        SpinnerDateModel modeloFecha = new SpinnerDateModel();
-        JSpinner spinnerFecha = new JSpinner(modeloFecha);
-        spinnerFecha.setEditor(new JSpinner.DateEditor(spinnerFecha, "yyyy-MM-dd"));
-        gbc.gridx = 1; panel.add(spinnerFecha, gbc);
+        // ── Campos estáticos para localidades ─────────────────────────────
+        // El usuario VE los valores pero NO puede modificarlos
+        JTextField lblA = campoEstatico("200 boletas  —  valor fijo");
+        JTextField lblB = campoEstatico("100 boletas  —  valor fijo");
+        JTextField lblC = campoEstatico(" 50 boletas  —  valor fijo");
 
-        // Hora
-        gbc.gridx = 0; gbc.gridy = 6; panel.add(new JLabel("Hora del Evento:"), gbc);
-        SpinnerDateModel modeloHora = new SpinnerDateModel();
-        JSpinner spinnerHora = new JSpinner(modeloHora);
-        spinnerHora.setEditor(new JSpinner.DateEditor(spinnerHora, "HH:mm"));
-        gbc.gridx = 1; panel.add(spinnerHora, gbc);
+        int row = 0;
+        addFormRow(form, g, row++, "Nombre del Evento",                    txtNombre);
+        addFormRow(form, g, row++, "Tipo de Evento",                       cmbTipo);
+        addFormRow(form, g, row++, "Lugar",                                txtLugar);
+        addFormRow(form, g, row++, "Patrocinador",                         txtPatrocinador);
+        addFormRow(form, g, row++, "Fecha del Evento",                     spFecha);
+        addFormRow(form, g, row++, "Hora del Evento",                      spHora);
+        addFormRow(form, g, row++, "Localidad A — $200.000 c/u",           lblA);
+        addFormRow(form, g, row++, "Localidad B — $100.000 c/u",           lblB);
+        addFormRow(form, g, row++, "Localidad C —  $50.000 c/u",           lblC);
 
-        // Cantidades por localidad con precios informativos
-        gbc.gridx = 0; gbc.gridy = 7;
-        panel.add(new JLabel("Boletas Localidad A ($200.000):"), gbc);
-        JSpinner spinnerA = new JSpinner(new SpinnerNumberModel(200, 0, 200, 1));
-        gbc.gridx = 1; panel.add(spinnerA, gbc);
-
-        gbc.gridx = 0; gbc.gridy = 8;
-        panel.add(new JLabel("Boletas Localidad B ($100.000):"), gbc);
-        JSpinner spinnerB = new JSpinner(new SpinnerNumberModel(100, 0, 100, 1));
-        gbc.gridx = 1; panel.add(spinnerB, gbc);
-
-        gbc.gridx = 0; gbc.gridy = 9;
-        panel.add(new JLabel("Boletas Localidad C ($50.000):"), gbc);
-        JSpinner spinnerC = new JSpinner(new SpinnerNumberModel(50, 0, 50, 1));
-        gbc.gridx = 1; panel.add(spinnerC, gbc);
-
-        // Botón guardar
-        JButton btnGuardar = new JButton("Guardar Evento");
-        btnGuardar.setBackground(new Color(0, 140, 60));
-        btnGuardar.setForeground(Color.WHITE);
-        btnGuardar.setFont(new Font("SansSerif", Font.BOLD, 13));
-        gbc.gridx = 0; gbc.gridy = 10; gbc.gridwidth = 2;
-        panel.add(btnGuardar, gbc);
+        JButton btnGuardar = botonPrimario("  Guardar Evento", COLOR_VERDE);
+        g.gridy = row * 2; g.insets = new Insets(18, 0, 0, 0);
+        form.add(btnGuardar, g);
 
         EventoServicio servicio = new EventoServicio();
 
         btnGuardar.addActionListener(e -> {
-
             if (txtNombre.getText().trim().isEmpty() || txtLugar.getText().trim().isEmpty()) {
-                JOptionPane.showMessageDialog(this,
-                        "Complete nombre y lugar del evento.", "Campo requerido",
-                        JOptionPane.WARNING_MESSAGE);
-                return;
+                mostrarError(this, "Complete nombre y lugar del evento."); return;
             }
-
-            Date fechaSel = (Date) spinnerFecha.getValue();
-            Date horaSel  = (Date) spinnerHora.getValue();
-
-            LocalDate fecha = fechaSel.toInstant()
+            LocalDate fecha = ((Date) spFecha.getValue()).toInstant()
                     .atZone(ZoneId.systemDefault()).toLocalDate();
-            LocalTime hora  = horaSel.toInstant()
+            LocalTime hora  = ((Date) spHora.getValue()).toInstant()
                     .atZone(ZoneId.systemDefault()).toLocalTime();
-
             if (fecha.isBefore(LocalDate.now())) {
-                JOptionPane.showMessageDialog(this,
-                        "No puede crear un evento en una fecha pasada.",
-                        "Fecha inválida", JOptionPane.WARNING_MESSAGE);
-                return;
+                mostrarError(this, "No puede crear un evento en una fecha pasada."); return;
             }
 
-            int cA = (int) spinnerA.getValue();
-            int cB = (int) spinnerB.getValue();
-            int cC = (int) spinnerC.getValue();
-
-            Evento evento = servicio.crearEvento(
+            // Valores fijos: A=200, B=100, C=50
+            Evento ev = servicio.crearEvento(
                     txtNombre.getText().trim(),
                     txtLugar.getText().trim(),
                     txtPatrocinador.getText().trim(),
-                    (String) comboTipo.getSelectedItem(),
-                    fecha, hora, cA, cB, cC
+                    (String) cmbTipo.getSelectedItem(),
+                    fecha, hora,
+                    200, 100, 50  // siempre fijos
             );
-
-            BaseDatos.eventos.add(evento);
+            BaseDatos.eventos.add(ev);
 
             JOptionPane.showMessageDialog(this,
-                    "✅ Evento creado correctamente\n\n" +
-                            "Nombre  : " + evento.getNombre() + "\n" +
-                            "Tipo    : " + evento.getTipoEvento() + "\n" +
-                            "Fecha   : " + fecha + "\n\n" +
-                            "Localidad A ($200.000): " + cA + " boletas\n" +
-                            "Localidad B ($100.000): " + cB + " boletas\n" +
-                            "Localidad C  ($50.000): " + cC + " boletas\n" +
-                            "Total boletas: " + evento.getTotalBoletas(),
+                    "✅  Evento creado correctamente\n\n" +
+                            "Nombre : " + ev.getNombre() + "\n" +
+                            "Tipo   : " + ev.getTipoEvento() + "\n" +
+                            "Fecha  : " + fecha + "\n\n" +
+                            "Localidad A ($200.000): 200 boletas\n" +
+                            "Localidad B ($100.000): 100 boletas\n" +
+                            "Localidad C  ($50.000):  50 boletas\n" +
+                            "Total: 350 boletas",
                     "Evento Creado", JOptionPane.INFORMATION_MESSAGE);
-
             dispose();
         });
 
-        add(new JScrollPane(panel));
+        JScrollPane scroll = new JScrollPane(form);
+        scroll.setBorder(null);
+        scroll.getViewport().setBackground(COLOR_FONDO);
+        root.add(scroll, BorderLayout.CENTER);
+        setContentPane(root);
         setVisible(true);
+    }
+
+    /** Campo de solo lectura con estilo informativo */
+    private JTextField campoEstatico(String texto) {
+        JTextField f = new JTextField(texto);
+        f.setEditable(false);
+        f.setBackground(new Color(18, 24, 50));      // fondo más oscuro = "bloqueado"
+        f.setForeground(new Color(148, 163, 184));   // texto gris claro
+        f.setFont(new Font("SansSerif", Font.BOLD, 13));
+        f.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(COLOR_BORDE, 1, true),
+                new EmptyBorder(8, 12, 8, 12)));
+        f.setCursor(Cursor.getDefaultCursor());
+        return f;
+    }
+
+    // ── Helpers de estilo (compartidos con otras ventanas) ────────────────
+    static JPanel crearHeader(String titulo, String sub) {
+        JPanel h = new JPanel(new GridLayout(2, 1, 0, 5));
+        h.setBackground(COLOR_CARD);
+        h.setBorder(new EmptyBorder(22, 30, 22, 30));
+        JLabel t = new JLabel(titulo);
+        t.setFont(new Font("SansSerif", Font.BOLD, 18));
+        t.setForeground(COLOR_TEXTO);
+        JLabel s = new JLabel(sub);
+        s.setFont(new Font("SansSerif", Font.PLAIN, 12));
+        s.setForeground(COLOR_SUBTEXTO);
+        h.add(t); h.add(s);
+        return h;
+    }
+
+    static JTextField campo(String placeholder) {
+        JTextField f = new JTextField();
+        f.setBackground(COLOR_CARD);
+        f.setForeground(COLOR_TEXTO);
+        f.setCaretColor(COLOR_TEXTO);
+        f.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        f.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(COLOR_BORDE, 1, true),
+                new EmptyBorder(8, 12, 8, 12)));
+        return f;
+    }
+
+    static void estilizarCombo(JComboBox<?> c) {
+        c.setBackground(COLOR_CARD);
+        c.setForeground(COLOR_TEXTO);
+        c.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        c.setBorder(BorderFactory.createLineBorder(COLOR_BORDE, 1));
+        ((JLabel) c.getRenderer()).setBorder(new EmptyBorder(6, 10, 6, 10));
+    }
+
+    static void estilizarSpinner(JSpinner s) {
+        s.setBackground(COLOR_CARD);
+        s.setForeground(COLOR_TEXTO);
+        s.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        s.setBorder(BorderFactory.createLineBorder(COLOR_BORDE, 1));
+        JComponent editor = s.getEditor();
+        if (editor instanceof JSpinner.DefaultEditor) {
+            JTextField tf = ((JSpinner.DefaultEditor) editor).getTextField();
+            tf.setBackground(COLOR_CARD);
+            tf.setForeground(COLOR_TEXTO);
+            tf.setCaretColor(COLOR_TEXTO);
+            tf.setBorder(new EmptyBorder(6, 10, 6, 10));
+        }
+    }
+
+    static JButton botonPrimario(String texto, Color color) {
+        JButton b = new JButton(texto) {
+            @Override protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(getModel().isRollover() ? color.darker() : color);
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 10, 10);
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        b.setForeground(Color.WHITE);
+        b.setFont(new Font("SansSerif", Font.BOLD, 14));
+        b.setBorderPainted(false);
+        b.setContentAreaFilled(false);
+        b.setOpaque(false);
+        b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        b.setPreferredSize(new Dimension(0, 44));
+        return b;
+    }
+
+    static JLabel etiqueta(String texto) {
+        JLabel l = new JLabel(texto);
+        l.setFont(new Font("SansSerif", Font.BOLD, 12));
+        l.setForeground(COLOR_SUBTEXTO);
+        l.setBorder(new EmptyBorder(0, 0, 3, 0));
+        return l;
+    }
+
+    static void addFormRow(JPanel p, GridBagConstraints g, int row, String label, JComponent comp) {
+        g.gridy = row * 2;     g.insets = new Insets(8, 0, 2, 0); p.add(etiqueta(label), g);
+        g.gridy = row * 2 + 1; g.insets = new Insets(0, 0, 4, 0); p.add(comp, g);
+    }
+
+    static void mostrarError(Component parent, String msg) {
+        JOptionPane.showMessageDialog(parent, msg, "Error", JOptionPane.WARNING_MESSAGE);
     }
 }
